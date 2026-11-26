@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlayZone – Play More. Pay Less.</title>
+<style>
+  :root{
+    --bg:#0a0a0f;
+    --surface:#14121c;
+    --surface-2:#1d1a2b;
+    --purple:#8b5cf6;
+    --purple-dark:#6d28d9;
+    --purple-glow:rgba(139,92,246,.45);
+    --text:#f4f2fb;
+    --muted:#9a96b0;
+    --green:#4ade80;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  a{color:inherit;text-decoration:none}
+  .container{max-width:1280px;margin:0 auto;padding:0 24px}
+
+  /* ---------- NAVBAR ---------- */
+  header{position:sticky;top:0;z-index:50;background:rgba(10,10,15,.85);backdrop-filter:blur(12px);border-bottom:1px solid #26223a}
+  .nav{display:flex;align-items:center;gap:28px;height:68px}
+  .logo{font-size:1.6rem;font-weight:800;letter-spacing:-.5px}
+  .logo span{color:var(--purple);text-shadow:0 0 18px var(--purple-glow)}
+  .nav-links{display:flex;gap:22px;color:var(--muted);font-weight:500}
+  .nav-links a:hover,.nav-links a.active{color:var(--text)}
+  .search{flex:1;max-width:420px;margin-left:auto}
+  .search input{width:100%;padding:10px 16px;border-radius:999px;border:1px solid #2c2745;background:var(--surface);color:var(--text);font-size:.95rem;outline:none;transition:.2s}
+  .search input:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-glow)}
+  .btn{display:inline-block;padding:10px 22px;border-radius:10px;font-weight:600;border:none;cursor:pointer;transition:.2s;font-size:.95rem}
+  .btn-primary{background:linear-gradient(135deg,var(--purple),var(--purple-dark));color:#fff;box-shadow:0 4px 20px var(--purple-glow)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 28px var(--purple-glow)}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid #3a3458}
+  .btn-ghost:hover{border-color:var(--purple);color:var(--purple)}
+
+  /* ---------- HERO (Epic-style) ---------- */
+  .hero{display:grid;grid-template-columns:1fr 280px;gap:20px;margin:28px 0 12px}
+  .hero-main{position:relative;min-height:440px;border-radius:var(--radius);overflow:hidden;display:flex;align-items:flex-end;padding:40px;background-size:cover;background-position:center;transition:background .5s}
+  .hero-main::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,15,.95) 5%,rgba(10,10,15,.2) 70%)}
+  .hero-content{position:relative;max-width:520px}
+  .tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--purple);margin-bottom:8px}
+  .hero-content h1{font-size:2.8rem;line-height:1.1;margin-bottom:10px}
+  .hero-content p{color:#cfcae6;margin-bottom:20px}
+  .hero-actions{display:flex;gap:12px;align-items:center}
+  .price-now{font-weight:700;font-size:1.1rem}
+  .hero-list{display:flex;flex-direction:column;gap:8px}
+  .hero-item{flex:1;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--surface);cursor:pointer;border:1px solid transparent;transition:.2s;font-weight:600;font-size:.95rem}
+  .hero-item .thumb{width:44px;height:56px;border-radius:8px;flex-shrink:0}
+  .hero-item:hover{background:var(--surface-2)}
+  .hero-item.active{background:var(--surface-2);border-color:var(--purple);box-shadow:0 0 16px var(--purple-glow)}
+
+  /* ---------- SECTIONS ---------- */
+  section{margin:48px 0}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+  .section-head h2{font-size:1.4rem}
+  .section-head a{color:var(--purple);font-weight:600;font-size:.9rem}
+  .section-head a:hover{text-decoration:underline}
+
+  /* ---------- GAME CARDS ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}
+  .card{background:var(--surface);border-radius:var(--radius);overflow:hidden;transition:.25s;border:1px solid transparent;cursor:pointer}
+  .card:hover{transform:translateY(-6px);border-color:var(--purple);box-shadow:0 10px 30px var(--purple-glow)}
+  .cover{aspect-ratio:3/4;position:relative}
+  .badge{position:absolute;top:10px;left:10px;background:var(--purple);color:#fff;font-size:.72rem;font-weight:700;padding:4px 9px;border-radius:6px}
+  .badge.free{background:var(--green);color:#0a0a0f}
+  .card-body{padding:14px}
+  .card-body h3{font-size:1rem;margin-bottom:2px}
+  .card-body .genre{color:var(--muted);font-size:.82rem;margin-bottom:10px}
+  /* Steam-style price row */
+  .price{display:flex;align-items:center;gap:8px}
+  .discount{background:var(--green);color:#0a0a0f;font-weight:700;font-size:.8rem;padding:3px 7px;border-radius:5px}
+  .old{color:var(--muted);text-decoration:line-through;font-size:.82rem}
+  .new{font-weight:700}
+
+  /* ---------- CATEGORY TABS (Steam-style) ---------- */
+  .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+  .tab{padding:8px 18px;border-radius:999px;background:var(--surface);color:var(--muted);font-weight:600;cursor:pointer;border:1px solid #26223a;transition:.2s;font-size:.9rem}
+  .tab:hover{color:var(--text);border-color:var(--purple)}
+  .tab.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+
+  /* ---------- PASS BANNER (Xbox Game Pass-style) ---------- */
+  .pass{position:relative;overflow:hidden;border-radius:20px;padding:56px 48px;background:radial-gradient(circle at 85% 20%,rgba(139,92,246,.55),transparent 55%),linear-gradient(135deg,#1a1033,#0a0a0f);border:1px solid #3a2d66;display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center}
+  .pass h2{font-size:2.3rem;line-height:1.15;margin-bottom:12px}
+  .pass h2 span{color:var(--purple)}
+  .pass p{color:#cfcae6;margin-bottom:24px;max-width:480px}
+  .perks{list-style:none;display:grid;gap:12px}
+  .perks li{background:rgba(255,255,255,.05);padding:14px 18px;border-radius:12px;border:1px solid rgba(139,92,246,.25);font-weight:500}
+  .perks li::before{content:"✦ ";color:var(--purple)}
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid #26223a;margin-top:64px;padding:40px 0;color:var(--muted);font-size:.9rem}
+  .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px}
+  .foot nav{display:flex;gap:20px}
+  .foot a:hover{color:var(--purple)}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media(max-width:900px){
+    .hero{grid-template-columns:1fr}
+    .hero-list{flex-direction:row;overflow-x:auto}
+    .hero-item{min-width:200px}
+    .nav-links{display:none}
+    .pass{grid-template-columns:1fr;padding:36px 28px}
+    .hero-content h1{font-size:2.1rem}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="#" class="logo">Play<span>Zone</span></a>
+    <nav class="nav-links">
+      <a href="#" class="active">Discover</a>
+      <a href="#browse">Browse</a>
+      <a href="#free">Free</a>
+      <a href="#pass">PlayZone Pass</a>
+    </nav>
+    <div class="search"><input type="search" placeholder="Search games, genres, creators…"></div>
+    <a href="#" class="btn btn-primary">Sign In</a>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- FEATURED HERO -->
+  <div class="hero">
+    <div class="hero-main" id="heroMain">
+      <div class="hero-content">
+        <span class="tag" id="heroTag">Featured</span>
+        <h1 id="heroTitle">Neon Horizon</h1>
+        <p id="heroDesc">Race through a cyberpunk megacity in the most electric open-world racer ever built.</p>
+        <div class="hero-actions">
+          <a href="#" class="btn btn-primary">Play Now</a>
+          <a href="#" class="btn btn-ghost">+ Wishlist</a>
+          <span class="price-now" id="heroPrice">$39.99</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-list" id="heroList"></div>
+  </div>
+
+  <!-- FREE THIS WEEK -->
+  <section id="free">
+    <div class="section-head"><h2>Free This Week</h2><a href="#">See all →</a></div>
+    <div class="grid" id="freeGrid"></div>
+  </section>
+
+  <!-- BROWSE WITH TABS -->
+  <section id="browse">
+    <div class="section-head"><h2>Trending Now</h2><a href="#">Browse all →</a></div>
+    <div class="tabs" id="tabs">
+      <div class="tab active" data-genre="All">All</div>
+      <div class="tab" data-genre="Action">Action</div>
+      <div class="tab" data-genre="RPG">RPG</div>
+      <div class="tab" data-genre="Racing">Racing</div>
+      <div class="tab" data-genre="Strategy">Strategy</div>
+      <div class="tab" data-genre="Indie">Indie</div>
+    </div>
+    <div class="grid" id="gameGrid"></div>
+  </section>
+
+  <!-- PLAYZONE PASS -->
+  <section id="pass">
+    <div class="pass">
+      <div>
+        <span class="tag">PlayZone Pass</span>
+        <h2>Hundreds of games.<br><span>One monthly price.</span></h2>
+        <p>Play new releases on day one, unlock member-only discounts, and get free perks every month. Cancel anytime.</p>
+        <a href="#" class="btn btn-primary">Join for $9.99/mo</a>
+      </div>
+      <ul class="perks">
+        <li>Day-one access to new releases</li>
+        <li>Up to 25% off every purchase</li>
+        <li>Monthly free in-game perks</li>
+        <li>Cloud saves &amp; cross-device play</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container foot">
+    <div>© 2026 PlayZone. All rights reserved.</div>
+    <nav><a href="#">Support</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Careers</a></nav>
+  </div>
+</footer>
+
+<script>
+  // Placeholder art uses gradients. Swap "art" for real images later, e.g. "url('images/game1.jpg')"
+  const games = [
+    {title:"Neon Horizon",  genre:"Racing",   price:39.99, old:59.99, art:"linear-gradient(135deg,#7c3aed,#0ea5e9)", desc:"Race through a cyberpunk megacity in the most electric open-world racer ever built."},
+    {title:"Shadow Realm",  genre:"RPG",      price:29.99, old:49.99, art:"linear-gradient(135deg,#4c1d95,#111827)", desc:"Forge your legend in a dark fantasy world where every choice reshapes the kingdom."},
+    {title:"Void Strike",   genre:"Action",   price:24.99, old:24.99, art:"linear-gradient(135deg,#a855f7,#be123c)", desc:"Fast, brutal, and beautiful: a sci-fi shooter built for speed runners."},
+    {title:"Crown & Siege", genre:"Strategy", price:19.99, old:39.99, art:"linear-gradient(135deg,#6d28d9,#f59e0b)", desc:"Build an empire, command armies, and outsmart rivals in real-time warfare."},
+    {title:"Pixel Drift",   genre:"Indie",    price:9.99,  old:14.99, art:"linear-gradient(135deg,#c084fc,#2563eb)", desc:"A cozy retro racer with hand-drawn pixel art and a chill synthwave soundtrack."},
+    {title:"Astral Knights",genre:"RPG",      price:44.99, old:44.99, art:"linear-gradient(135deg,#8b5cf6,#14b8a6)", desc:"Co-op up to four players and explore a galaxy of ancient ruins."},
+    {title:"Turbo Circuit", genre:"Racing",   price:14.99, old:29.99, art:"linear-gradient(135deg,#5b21b6,#ef4444)", desc:"Arcade racing with drifts, boosts, and wild tracks."},
+    {title:"Echo Protocol", genre:"Action",   price:34.99, old:49.99, art:"linear-gradient(135deg,#312e81,#a78bfa)", desc:"Stealth, hacking, and big choices in a near-future spy thriller."}
+  ];
+  const freeGames = [
+    {title:"Starfall Arena", genre:"Action", art:"linear-gradient(135deg,#9333ea,#06b6d4)"},
+    {title:"Mystic Farm",    genre:"Indie",  art:"linear-gradient(135deg,#7e22ce,#22c55e)"},
+    {title:"Tower Titans",   genre:"Strategy", art:"linear-gradient(135deg,#581c87,#f97316)"},
+    {title:"Rift Runners",   genre:"Racing", art:"linear-gradient(135deg,#a78bfa,#ec4899)"}
+  ];
+
+  const money = n => "$" + n.toFixed(2);
+
+  function cardHTML(g, free){
+    const onSale = !free && g.old > g.price;
+    const pct = onSale ? Math.round((1 - g.price / g.old) * 100) : 0;
+    const priceRow = free
+      ? `<div class="price"><span class="new">Free</span></div>`
+      : onSale
+        ? `<div class="price"><span class="discount">-${pct}%</span><span class="old">${money(g.old)}</span><span class="new">${money(g.price)}</span></div>`
+        : `<div class="price"><span class="new">${money(g.price)}</span></div>`;
+    return `
+      <div class="card">
+        <div class="cover" style="background:${g.art}">
+          ${free ? '<span class="badge free">FREE NOW</span>' : onSale ? '<span class="badge">SALE</span>' : ''}
+        </div>
+        <div class="card-body">
+          <h3>${g.title}</h3>
+          <div class="genre">${g.genre}</div>
+          ${priceRow}
+        </div>
+      </div>`;
+  }
+
+  // Free section
+  document.getElementById("freeGrid").innerHTML = freeGames.map(g => cardHTML(g, true)).join("");
+
+  // Trending grid + tabs
+  const grid = document.getElementById("gameGrid");
+  function render(genre){
+    const list = genre === "All" ? games : games.filter(g => g.genre === genre);
+    grid.innerHTML = list.length ? list.map(g => cardHTML(g, false)).join("") : "<p style='color:var(--muted)'>No games here yet.</p>";
+  }
+  render("All");
+  document.getElementById("tabs").addEventListener("click", e => {
+    if(!e.target.classList.contains("tab")) return;
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    e.target.classList.add("active");
+    render(e.target.dataset.genre);
+  });
+
+  // Hero carousel (first 5 games)
+  const featured = games.slice(0,5);
+  const heroMain = document.getElementById("heroMain");
+  const heroList = document.getElementById("heroList");
+  let current = 0, timer;
+
+  function showHero(i){
+    current = i;
+    const g = featured[i];
+    heroMain.style.background = g.art;
+    document.getElementById("heroTitle").textContent = g.title;
+    document.getElementById("heroDesc").textContent = g.desc;
+    document.getElementById("heroTag").textContent = g.genre + " • Featured";
+    document.getElementById("heroPrice").textContent = money(g.price);
+    document.querySelectorAll(".hero-item").forEach((el, idx) => el.classList.toggle("active", idx === i));
+  }
+  heroList.innerHTML = featured.map((g,i) => `
+    <div class="hero-item" data-i="${i}"><div class="thumb" style="background:${g.art}"></div>${g.title}</div>`).join("");
+  heroList.addEventListener("click", e => {
+    const item = e.target.closest(".hero-item");
+    if(!item) return;
+    showHero(+item.dataset.i);
+    restart();
+  });
+  function restart(){ clearInterval(timer); timer = setInterval(() => showHero((current + 1) % featured.length), 6000); }
+  showHero(0); restart();
+</script>
+</body>
+</html>
